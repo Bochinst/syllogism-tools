@@ -1,19 +1,3 @@
-MathJax = {
-            loader: {
-                paths: {
-                    mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@4'
-                            }
-                                },
-            options: {
-                menuOptions: {
-                    settings: {
-                        enrich: false,         // true to enable semantic-enrichment
-                                }
-                                     }
-                                        }
-                };
-
-
 var premisses = document.getElementById("premisses-list");
 var addPremiss = document.getElementById("premisses-button");
 
@@ -41,17 +25,13 @@ function generateProofTree(){
     if (ruleViable(rule)) {
         var tree = document.createTextNode(buildTree(rule));
 
-        MathJax.startup.document.clearMathItemsWithin([proofTree]);
-        MathJax.texReset();
-        MathJax.tex2mml('\\begingroupSandbox');
-
         if (proofTree.hasChildNodes) {
             proofTree.replaceChild(tree, proofTree.firstChild);
         } else {
             proofTree.appendChild(tree);
         }
         
-        MathJax.typesetPromise();
+       MathJax.typeset();
   }
     }
 
