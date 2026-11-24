@@ -15,10 +15,10 @@
         Define premisses and construct a proof with the rules on the bottom.
         <hr>
     </section>
-    <div id = "premisses">
+    <div>
         <h3>Premisses</h3>
-        <button id = "premisses-button">Add</button>
-        <ul id = "premisses-list"></ul>
+        <button id = "addPremiss">Add</button>
+        <ul id = "premisses"></ul>
         <hr>
     </div>
     <div>
@@ -30,11 +30,11 @@
     </div>
     <div>
         <h3>Rules</h3>
-        <button id = "button1">\begin{prooftree}
+        <button class = "ruleBtn" id = "button1">\begin{prooftree}
                 \AxiomC{}
                 \UnaryInfC{$\Pi^+(S,S)$}
                 \end{prooftree}</button>
-        <button id = "Barbara">\begin{prooftree}
+        <button class = "ruleBtn" id = "Barbara">\begin{prooftree}
                 \AxiomC{$\Pi^+(M,P)$}
                 \AxiomC{$\Pi^+(S,M)$}
                 \RightLabel{Barbara}
@@ -43,6 +43,6 @@
         <hr>
     </div>
     
-    <script src="./scripts/events.js"></script>
+    <script src="./scripts/main.js"></script>
 </body>
 </html>
