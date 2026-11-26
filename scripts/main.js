@@ -1,14 +1,18 @@
+class Derivation {
+    constructor(quantity, quality, state1, state2, mjx_cnt) {
+        this.quantity = quantity,
+        this.quality = quality,
+        this.state1 = state1,
+        this.state2 = state2,
+        this.mjx_cnt = mjx_cnt
+    }
+}
 let derivs = [];
 
 const Rule1 = {
     name : "Rule1",
     latex: function(S){
-        derivs.push({
-            quantity : "all",
-            quality : true,
-            state1 : S,
-            state2: S
-        })
+        derivs.push(new Derivation("all", true, S, S));
         return `\\begin{prooftree}\\AxiomC{}\\UnaryInfC{$\\Pi^+(${S},${S})$}\\end{prooftree}`;
     }
 }
@@ -16,12 +20,7 @@ const Rule1 = {
 const Barbara = {
     name : "Barbara",
     latex: function(M, P, S){
-        derivs.push({
-            quantity : "all",
-            quality : true,
-            state1: S,
-            state2: P
-        })
+        derivs.push(new Derivation("all", true, S, P));
         return `\\begin{prooftree}\\AxiomC{$\\Pi^+(${M},${P})$}\\AxiomC{$\\Pi^+(${S},${M})$}\\RightLabel{Barbara}\\BinaryInfC{$\\Pi^+(${S},${P})$}\\end{prooftree}`;
     },
     viable: function(left, right){
@@ -80,12 +79,7 @@ function generateProofTree(){
             let state1 = properties[1];
             let state2 = properties[properties.length-1];
             let latex = `\\begin{prooftree}\\AxiomC{$\\Pi^+(${state1},${state2})$}\\end{prooftree}`;
-            derivs.push({
-                quantity: quantity,
-                quality: quality,
-                state1: state1,
-                state2: state2
-            })
+            derivs.push(new Derivation(quantity, quality, state1, state2));
             tree = latex;
             break;
         }
