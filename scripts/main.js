@@ -97,10 +97,10 @@ function generateProofTree(){
         }
         case "Barbara": {
             rule = Barbara;
-            let deriv1 = derivs[0];
-            let deriv2 = derivs[1];
-
-            tree = rule.use(deriv1, deriv2);
+            let deriv1 = prompt("Use derivation...");
+            let deriv2 = prompt("Second derivation...");
+            
+            tree = rule.use(derivs[deriv1], derivs[deriv2]);
             break;
         }
     }
