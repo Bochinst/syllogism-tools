@@ -32,7 +32,7 @@ const Barbara = {
     use: function(deriv1, deriv2){
         let left = deriv1;
         let right = deriv2;
-        if (deriv1.state2 == deriv2.state1){
+        if (left.state2 == right.state1){
             let swap = left;
             left = right
             right = swap;
@@ -72,14 +72,12 @@ function generateProofTree(){
     let rule = this.id;
     switch (rule){
         case "Axiom": {
-            alert(this.previousSibling);
             let axiom = this.previousSibling.value;
             let properties = axiom.split(" ");
-            alert(properties);
             let quantity = properties[0];
             let quality = properties[3] != "not";
             let state1 = properties[1];
-            let state2 = properties[properties.length-1];
+            let state2 = properties.at(-1);
             let latex = `\\begin{prooftree}\\AxiomC{$\\Pi^+(${state1},${state2})$}\\end{prooftree}`;
             derivs.push(new Derivation(quantity, quality, state1, state2));
             tree = latex;
@@ -109,7 +107,6 @@ function generateProofTree(){
         let newTree = proofTree.lastChild;
         derivs.at(-1).mjx_cnt = newTree;
     }
-    console.log(derivs);
 }
 
 function cleanUp(deriv){
