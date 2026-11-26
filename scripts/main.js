@@ -38,6 +38,8 @@ const Barbara = {
             right = swap;
         }
         if(this.viable(left, right)){
+            cleanUp(left);
+            cleanUp(right);
             return this.latex(left.state1, left.state2, right.state1);
         }
         return "";
@@ -103,5 +105,14 @@ function generateProofTree(){
         tree = document.createTextNode(tree);
         proofTree.appendChild(tree);        
         MathJax.typeset();
+        
+        let newTree = proofTree.lastChild;
+        derivs.at(-1).mjx_cnt = newTree;
     }
+    console.log(derivs);
+}
+
+function cleanUp(deriv){
+    derivs.splice(derivs.indexOf(deriv), 1);
+    proofTree.removeChild(deriv.mjx_cnt);
 }
