@@ -6,6 +6,9 @@ class Derivation {
         this.state2 = state2,
         this.mjx_cnt = mjx_cnt
     }
+    full_latex(){
+        return this.mjx_cnt.firstChild.getAttribute("data-latex");;
+    }
 }
 let derivs = [];
 
@@ -19,9 +22,9 @@ const Rule1 = {
 
 const Barbara = {
     name : "Barbara",
-    latex: function(M, P, S){
+    latex: function(left, right, P, S){
         derivs.push(new Derivation("all", true, S, P));
-        return `\\begin{prooftree}\\AxiomC{$\\Pi^+(${M},${P})$}\\AxiomC{$\\Pi^+(${S},${M})$}\\RightLabel{Barbara}\\BinaryInfC{$\\Pi^+(${S},${P})$}\\end{prooftree}`;
+        return `\\begin{prooftree}\\AxiomC{$${left}$}\\AxiomC{$${right}$}\\RightLabel{Barbara}\\BinaryInfC{$\\Pi^+(${S},${P})$}\\end{prooftree}`;
     },
     viable: function(left, right){
         let deriv1Type = left.quantity == "all" && left.quality;
@@ -40,7 +43,8 @@ const Barbara = {
         if(this.viable(left, right)){
             cleanUp(left);
             cleanUp(right);
-            return this.latex(left.state1, left.state2, right.state1);
+
+            return this.latex(left.full_latex(), right.full_latex(), left.state2, right.state1);
         }
         return "";
     }    
