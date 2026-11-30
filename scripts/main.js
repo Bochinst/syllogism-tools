@@ -7,7 +7,12 @@ class Derivation {
         this.mjx_cnt = mjx_cnt
     }
     full_latex(){
-        return this.mjx_cnt.firstChild.getAttribute("data-latex");;
+        let data_latex = this.mjx_cnt.firstChild.getAttribute("data-latex");
+        let beginProoftreeEnd = 17;
+        let endProoftreeStart = data_latex.length - 15;
+        let trimmed = data_latex.slice(beginProoftreeEnd, endProoftreeStart);
+
+        return trimmed;
     }
 }
 let derivs = [];
@@ -24,7 +29,7 @@ const Barbara = {
     name : "Barbara",
     latex: function(left, right, P, S){
         derivs.push(new Derivation("all", true, S, P));
-        return `\\begin{prooftree}\\AxiomC{$${left}$}\\AxiomC{$${right}$}\\RightLabel{Barbara}\\BinaryInfC{$\\Pi^+(${S},${P})$}\\end{prooftree}`;
+        return `\\begin{prooftree}${left}${right}\\RightLabel{Barbara}\\BinaryInfC{$\\Pi^+(${S},${P})$}\\end{prooftree}`;
     },
     viable: function(left, right){
         let deriv1Type = left.quantity == "all" && left.quality;
@@ -43,7 +48,6 @@ const Barbara = {
         if(this.viable(left, right)){
             cleanUp(left);
             cleanUp(right);
-
             return this.latex(left.full_latex(), right.full_latex(), left.state2, right.state1);
         }
         return "";
