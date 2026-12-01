@@ -1,10 +1,11 @@
 class Derivation {
-    constructor(quantity, quality, state1, state2, mjx_cnt) {
+    constructor(quantity, quality, state1, state2) {
         this.quantity = quantity,
         this.quality = quality,
         this.state1 = state1,
         this.state2 = state2,
-        this.mjx_cnt = mjx_cnt
+        this.isFocused = false,
+        this.mjx_cnt
     }
     innerLatex(){
         let data_latex = this.mjx_cnt.firstChild.getAttribute("data-latex");
@@ -14,8 +15,34 @@ class Derivation {
 
         return trimmed;
     }
+    toggleFocus(){
+        if (this.isFocused){
+            this.unfocus();
+        } else{
+            this.focus();
+        }
+    }
+    focus(){
+        if (focusedDerivs.length == 2) {
+            focusedDerivs[0].unfocus();
+        }
+        this.mjx_cnt.style.border = "1px solid";
+        focusedDerivs.push(this);
+        this.isFocused = true;
+    }
+    unfocus(){
+        this.mjx_cnt.style.border = "none";
+        focusedDerivs.splice(focusedDerivs.indexOf(this), 1);
+        this.isFocused = false;
+    }
+    cleanUp(){
+        focusedDerivs.splice(focusedDerivs.indexOf(this), 1);
+        derivs.splice(derivs.indexOf(this), 1);
+        proofTree.removeChild(this.mjx_cnt);        
+    }
 }
 let derivs = [];
+let focusedDerivs = [];
 
 const Rule1 = {
     name : "Rule1",
@@ -99,10 +126,15 @@ function generateProofTree(){
         }
         case "Barbara": {
             rule = Barbara;
-            let deriv1 = prompt("Use derivation...");
-            let deriv2 = prompt("Second derivation...");
-            
-            tree = rule.use(derivs[deriv1], derivs[deriv2]);
+
+            let deriv1 = focusedDerivs[0];
+            let deriv2 = focusedDerivs[1];
+            if (derivs.length == 2){
+                deriv1 = derivs[0];
+                deriv2 = derivs[1];
+            }
+
+            tree = rule.use(deriv1, deriv2);
             break;
         }
     }
@@ -114,10 +146,14 @@ function generateProofTree(){
         
         let newTree = proofTree.lastChild;
         derivs.at(-1).mjx_cnt = newTree;
+        newTree.addEventListener("click", toggleDerivFocus);
     }
 }
 
-function cleanUp(deriv){
-    derivs.splice(derivs.indexOf(deriv), 1);
-    proofTree.removeChild(deriv.mjx_cnt);
+function toggleDerivFocus(){
+    getDerivByTree(this).toggleFocus();
+}
+
+function getDerivByTree(tree){
+    return derivs.find(deriv => deriv.mjx_cnt == tree);
 }
