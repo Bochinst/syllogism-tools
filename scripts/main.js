@@ -6,7 +6,7 @@ class Derivation {
         this.state2 = state2,
         this.mjx_cnt = mjx_cnt
     }
-    full_latex(){
+    innerLatex(){
         let data_latex = this.mjx_cnt.firstChild.getAttribute("data-latex");
         let beginProoftreeEnd = 17;
         let endProoftreeStart = data_latex.length - 15;
@@ -27,28 +27,28 @@ const Rule1 = {
 
 const Barbara = {
     name : "Barbara",
-    latex: function(left, right, P, S){
+    latex: function(leftDeriv, rightDeriv, P, S){
         derivs.push(new Derivation("all", true, S, P));
-        return `\\begin{prooftree}${left}${right}\\RightLabel{Barbara}\\BinaryInfC{$\\Pi^+(${S},${P})$}\\end{prooftree}`;
+        return `\\begin{prooftree}${leftDeriv}${rightDeriv}\\RightLabel{Barbara}\\BinaryInfC{$\\Pi^+(${S},${P})$}\\end{prooftree}`;
     },
-    viable: function(left, right){
-        let deriv1Type = left.quantity == "all" && left.quality;
-        let deriv2Type = right.quantity == "all" && right.quality;
-        let barbara = (left.state1 == right.state2);
+    viable: function(leftDeriv, rightDeriv){
+        let deriv1Type = leftDeriv.quantity == "all" && leftDeriv.quality;
+        let deriv2Type = rightDeriv.quantity == "all" && rightDeriv.quality;
+        let barbara = (leftDeriv.state1 == rightDeriv.state2);
         return deriv1Type && deriv2Type && barbara;
     },
     use: function(deriv1, deriv2){
-        let left = deriv1;
-        let right = deriv2;
-        if (left.state2 == right.state1){
-            let swap = left;
-            left = right
-            right = swap;
+        let leftDeriv = deriv1;
+        let rightDeriv = deriv2;
+        if (leftDeriv.state2 == rightDeriv.state1){
+            let swap = leftDeriv;
+            leftDeriv = rightDeriv;
+            rightDeriv = swap;
         }
-        if(this.viable(left, right)){
-            cleanUp(left);
-            cleanUp(right);
-            return this.latex(left.full_latex(), right.full_latex(), left.state2, right.state1);
+        if(this.viable(leftDeriv, rightDeriv)){
+            leftDeriv.cleanUp();
+            rightDeriv.cleanUp();
+            return this.latex(leftDeriv.innerLatex(), rightDeriv.innerLatex(), leftDeriv.state2, rightDeriv.state1);
         }
         return "";
     }    
