@@ -5,8 +5,9 @@ class Derivation {
         this.state1 = state1,
         this.state2 = state2,
         this.isFocused = false,
-        this.mjx_cnt
+        this.mjx_cnt                // can only be set after making the prooftree
     }
+    // removes \begin{prooftree} and \end{prooftree}, so bigger trees can be constructed
     innerLatex(){
         let data_latex = this.mjx_cnt.firstChild.getAttribute("data-latex");
         let beginProoftreeEnd = 17;
@@ -23,6 +24,7 @@ class Derivation {
         }
         Barbara.toggleDisable();
     }
+    // makes border around focused derivations and handles how many can be focused
     focus(){
         if (focusedDerivs.length == 2) {
             focusedDerivs[0].unfocus();
@@ -36,6 +38,7 @@ class Derivation {
         focusedDerivs.splice(focusedDerivs.indexOf(this), 1);
         this.isFocused = false;
     }
+    // remove the derivation from the prooftree and all arrays
     cleanUp(){
         focusedDerivs.splice(focusedDerivs.indexOf(this), 1);
         derivs.splice(derivs.indexOf(this), 1);
@@ -53,40 +56,18 @@ const Rule1 = {
     }
 }
 
+// There could be a class BinaryRule for this object, make that when adding more binary rules
 const Barbara = {
     name : "Barbara",
-/*  leftDeriv,          // These are only set when the rule is usable and deleted after the rule has been used
-    rightDeriv, */
-    latex: function(){
-        let P = this.leftDeriv.state2;
-        let S = this.rightDeriv.state1;
-        leftLatex = this.leftDeriv.innerLatex();
-        rightLatex = this.rightDeriv.innerLatex();
-        derivs.push(new Derivation("all", true, S, P));
-        return `\\begin{prooftree}${leftLatex}${rightLatex}\\RightLabel{Barbara}\\BinaryInfC{$\\Pi^+(${S},${P})$}\\end{prooftree}`;
-    },
-    viable: function(deriv1, deriv2){
-        // set the leftDeriv and rightDeriv for the application of the rule and swap if necessary
-        this.leftDeriv = deriv1;
-        this.rightDeriv = deriv2;
-        if (this.leftDeriv.state2 == this.rightDeriv.state1){
-            let swap = this.leftDeriv;
-            this.leftDeriv = this.rightDeriv;
-            this.rightDeriv = swap;
-        }
 
-        // conditions for Barbara rule
-        let leftDerivType = this.leftDeriv.quantity == "all" && this.rightDeriv.quality;
-        let rightDerivType = this.leftDeriv.quantity == "all" && this.rightDeriv.quality;
-        let condition = this.leftDeriv.state1 == this.rightDeriv.state2;
+    // These are only set when the rule is usable and deleted after the rule has been used
+    /*
+    leftDeriv,
+    rightDeriv,
+    */
 
-        return leftDerivType && rightDerivType && condition;
-    },
-    use: function(){
-        this.leftDeriv.cleanUp();
-        this.rightDeriv.cleanUp();
-        return this.latex();
-    },
+    // activate the button when there are appropriate derivations (selected)
+    // this method is called when the prooftree changes or when focused derivations change
     toggleDisable: function(){
         let deriv1;
         let deriv2;
@@ -110,9 +91,48 @@ const Barbara = {
         } else{
             document.getElementById(this.name).disabled = true;
         }
+    },
+
+    // checks whether the rule is applicable and sets leftDeriv and rightDeriv
+    viable: function(deriv1, deriv2){
+        // set the leftDeriv and rightDeriv for the application of the rule and swap if necessary
+        this.leftDeriv = deriv1;
+        this.rightDeriv = deriv2;
+        if (this.leftDeriv.state2 == this.rightDeriv.state1){
+            let swap = this.leftDeriv;
+            this.leftDeriv = this.rightDeriv;
+            this.rightDeriv = swap;
+        }
+
+        // conditions for Barbara rule
+        let leftDerivType = this.leftDeriv.quantity == "all" && this.rightDeriv.quality;
+        let rightDerivType = this.leftDeriv.quantity == "all" && this.rightDeriv.quality;
+        let condition = this.leftDeriv.state1 == this.rightDeriv.state2;
+
+        return leftDerivType && rightDerivType && condition;
+    },
+
+    // construct the resulting tree and return its latex presentation
+    latex: function(){
+        let P = this.leftDeriv.state2;
+        let S = this.rightDeriv.state1;
+        leftLatex = this.leftDeriv.innerLatex();
+        rightLatex = this.rightDeriv.innerLatex();
+        derivs.push(new Derivation("all", true, S, P));
+        return `\\begin{prooftree}${leftLatex}${rightLatex}\\RightLabel{Barbara}\\BinaryInfC{$\\Pi^+(${S},${P})$}\\end{prooftree}`;
+    },
+
+    // return the resulting tree when the derivation is used and remove the used derivations
+    use: function(){
+        this.leftDeriv.cleanUp();
+        this.rightDeriv.cleanUp();
+        return this.latex();
     }
 }
 
+/*
+    Collect document elements and add event handlers
+*/
 
 const premisses = document.getElementById("premisses");
 const addPremiss = document.getElementById("addPremiss");
@@ -126,7 +146,11 @@ for (let i=0; i < ruleBtn.length; i++) {
     ruleBtn[i].addEventListener("click", generateProofTree);  
 }
 
+/*
+    Event Handlers
+*/
 
+// generate an input field and button for a new premiss
 function generateInput(){
     let newPremiss = document.createElement("li");
     newPremiss.innerHTML = "<input><button id='Axiom' class='ruleBtn'>Use</button>";
@@ -134,6 +158,7 @@ function generateInput(){
     ruleBtn[0].addEventListener("click", generateProofTree);
 }
 
+// generate the prooftree depending on the used rule
 function generateProofTree(){
     let tree;
     let rule = this.id;
@@ -161,6 +186,7 @@ function generateProofTree(){
 
             tree = rule.use();
 
+            // after rule has been used, delete leftDeriv and rightDeriv attributes
             delete rule.leftDeriv;
             delete rule.rightDeriv;
             break;
@@ -184,6 +210,7 @@ function toggleDerivFocus(){
     getDerivByTree(this).toggleFocus();
 }
 
+// for a selected tree, find the derivation it is part of
 function getDerivByTree(tree){
     return derivs.find(deriv => deriv.mjx_cnt == tree);
 }
