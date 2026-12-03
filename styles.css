@@ -25,3 +25,8 @@ button {
     padding: 10px;
     border-radius: 5px;
 }
+mjx-container[display] {
+    display: inline-block;
+    margin: .7em 0;
+    padding: .3em 2px;
+}
