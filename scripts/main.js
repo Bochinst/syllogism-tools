@@ -55,45 +55,56 @@ const Rule1 = {
 
 const Barbara = {
     name : "Barbara",
-    latex: function(leftDeriv, rightDeriv, P, S){
+/*  leftDeriv,          // These are only set when the rule is usable and deleted after the rule has been used
+    rightDeriv, */
+    latex: function(){
+        let P = this.leftDeriv.state2;
+        let S = this.rightDeriv.state1;
+        leftLatex = this.leftDeriv.innerLatex();
+        rightLatex = this.rightDeriv.innerLatex();
         derivs.push(new Derivation("all", true, S, P));
-        return `\\begin{prooftree}${leftDeriv}${rightDeriv}\\RightLabel{Barbara}\\BinaryInfC{$\\Pi^+(${S},${P})$}\\end{prooftree}`;
+        return `\\begin{prooftree}${leftLatex}${rightLatex}\\RightLabel{Barbara}\\BinaryInfC{$\\Pi^+(${S},${P})$}\\end{prooftree}`;
     },
-    viable: function(leftDeriv, rightDeriv){
-        let deriv1Type = leftDeriv.quantity == "all" && leftDeriv.quality;
-        let deriv2Type = rightDeriv.quantity == "all" && rightDeriv.quality;
-        let barbara = (leftDeriv.state1 == rightDeriv.state2);
-        return deriv1Type && deriv2Type && barbara;
+    viable: function(deriv1, deriv2){
+        // set the leftDeriv and rightDeriv for the application of the rule and swap if necessary
+        this.leftDeriv = deriv1;
+        this.rightDeriv = deriv2;
+        if (this.leftDeriv.state2 == this.rightDeriv.state1){
+            let swap = this.leftDeriv;
+            this.leftDeriv = this.rightDeriv;
+            this.rightDeriv = swap;
+        }
+
+        // conditions for Barbara rule
+        let leftDerivType = this.leftDeriv.quantity == "all" && this.rightDeriv.quality;
+        let rightDerivType = this.leftDeriv.quantity == "all" && this.rightDeriv.quality;
+        let condition = this.leftDeriv.state1 == this.rightDeriv.state2;
+
+        return leftDerivType && rightDerivType && condition;
     },
-    use: function(deriv1, deriv2){
-        let leftDeriv = deriv1;
-        let rightDeriv = deriv2;
-        if (leftDeriv.state2 == rightDeriv.state1){
-            let swap = leftDeriv;
-            leftDeriv = rightDeriv;
-            rightDeriv = swap;
-        }
-        if(this.viable(leftDeriv, rightDeriv)){
-            leftDeriv.cleanUp();
-            rightDeriv.cleanUp();
-            return this.latex(leftDeriv.innerLatex(), rightDeriv.innerLatex(), leftDeriv.state2, rightDeriv.state1);
-        }
-        return "";
+    use: function(){
+        this.leftDeriv.cleanUp();
+        this.rightDeriv.cleanUp();
+        return this.latex();
     },
     toggleDisable: function(){
         let deriv1;
         let deriv2;
-        if(focusedDerivs.length == 2){
-            deriv1 = focusedDerivs[0];
-            deriv2 = focusedDerivs[1];
-        } else if (derivs.length == 2){
+        // check if there are exactly 2 derivations
+        if(derivs.length == 2){
             deriv1 = derivs[0];
             deriv2 = derivs[1];
+        }
+        // if there are more than 2 derivations, check if there are exactly 2 of them focused
+        else if (focusedDerivs.length == 2){
+            deriv1 = focusedDerivs[0];
+            deriv2 = focusedDerivs[1];
         } else {
             document.getElementById(this.name).disabled = true;
             return;
         }
-
+        
+        // check if the chosen derivations are viable for this rule
         if (this.viable(deriv1, deriv2)){
             document.getElementById(this.name).disabled = false;
         } else{
@@ -124,7 +135,7 @@ function generateInput(){
 }
 
 function generateProofTree(){
-    let tree = "";
+    let tree;
     let rule = this.id;
     switch (rule){
         case "Axiom": {
@@ -148,14 +159,10 @@ function generateProofTree(){
         case "Barbara": {
             rule = Barbara;
 
-            let deriv1 = focusedDerivs[0];
-            let deriv2 = focusedDerivs[1];
-            if (derivs.length == 2){
-                deriv1 = derivs[0];
-                deriv2 = derivs[1];
-            }
+            tree = rule.use();
 
-            tree = rule.use(deriv1, deriv2);
+            delete rule.leftDeriv;
+            delete rule.rightDeriv;
             break;
         }
     }
