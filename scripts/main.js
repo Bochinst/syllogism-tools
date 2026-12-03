@@ -21,6 +21,7 @@ class Derivation {
         } else{
             this.focus();
         }
+        Barbara.toggleDisable();
     }
     focus(){
         if (focusedDerivs.length == 2) {
@@ -78,7 +79,27 @@ const Barbara = {
             return this.latex(leftDeriv.innerLatex(), rightDeriv.innerLatex(), leftDeriv.state2, rightDeriv.state1);
         }
         return "";
-    }    
+    },
+    toggleDisable: function(){
+        let deriv1;
+        let deriv2;
+        if(focusedDerivs.length == 2){
+            deriv1 = focusedDerivs[0];
+            deriv2 = focusedDerivs[1];
+        } else if (derivs.length == 2){
+            deriv1 = derivs[0];
+            deriv2 = derivs[1];
+        } else {
+            document.getElementById(this.name).disabled = true;
+            return;
+        }
+
+        if (this.viable(deriv1, deriv2)){
+            document.getElementById(this.name).disabled = false;
+        } else{
+            document.getElementById(this.name).disabled = true;
+        }
+    }
 }
 
 
@@ -147,6 +168,8 @@ function generateProofTree(){
         let newTree = proofTree.lastChild;
         derivs.at(-1).mjx_cnt = newTree;
         newTree.addEventListener("click", toggleDerivFocus);
+
+        Barbara.toggleDisable();
     }
 }
 
