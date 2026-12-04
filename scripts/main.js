@@ -160,7 +160,10 @@ function generatePremiss(){
     let var1 = inputs.querySelector("#var1").value;
     let var2 = inputs.querySelector("#var2").value;
 
-    if (quantity == "some" || !quality){
+    // if there is premiss where quantity, quality and both variables are the same, the premiss should not be added
+    let isUnique = !(premisses.find(p => p.quantity == quantity && p.quality == quality && p.var1 == var1 && p.var2 == var2))
+
+    if (!isUnique || (quantity == "some" || !quality)){
         return;
     }
 
