@@ -1,9 +1,9 @@
 class Derivation {
-    constructor(quantity, quality, state1, state2, mjx_cnt) {
+    constructor(quantity, quality, var1, var2, mjx_cnt) {
         this.quantity = quantity,
         this.quality = quality,
-        this.state1 = state1,
-        this.state2 = state2,
+        this.var1 = var1,
+        this.var2 = var2,
         this.isFocused = false,
         this.mjx_cnt = mjx_cnt
     }
@@ -99,7 +99,7 @@ const Barbara = {
         // set the leftDeriv and rightDeriv for the application of the rule and swap if necessary
         this.leftDeriv = deriv1;
         this.rightDeriv = deriv2;
-        if (this.leftDeriv.state2 == this.rightDeriv.state1){
+        if (this.leftDeriv.var2 == this.rightDeriv.var1){
             let swap = this.leftDeriv;
             this.leftDeriv = this.rightDeriv;
             this.rightDeriv = swap;
@@ -108,15 +108,15 @@ const Barbara = {
         // conditions for Barbara rule
         let leftDerivType = this.leftDeriv.quantity == "all" && this.rightDeriv.quality;
         let rightDerivType = this.leftDeriv.quantity == "all" && this.rightDeriv.quality;
-        let condition = this.leftDeriv.state1 == this.rightDeriv.state2;
+        let condition = this.leftDeriv.var1 == this.rightDeriv.var2;
 
         return leftDerivType && rightDerivType && condition;
     },
 
     // construct the resulting tree and return its latex presentation
     latex: function(){
-        let P = this.leftDeriv.state2;
-        let S = this.rightDeriv.state1;
+        let P = this.leftDeriv.var2;
+        let S = this.rightDeriv.var1;
         leftLatex = this.leftDeriv.innerLatex();
         rightLatex = this.rightDeriv.innerLatex();
         derivs.push(new Derivation("all", true, S, P));
