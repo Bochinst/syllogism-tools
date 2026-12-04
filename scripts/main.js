@@ -153,24 +153,28 @@ for (let i=0; i < ruleBtn.length; i++) {
 
 // generate an input field and button for a new premiss
 function generatePremiss(){
-    let newPremiss = document.createElement("li");
+    let inputs = this.previousElementSibling;
 
-    let axiom = this.previousSibling.value;
-    let properties = axiom.split(" ");
-    let quantity = properties[0].toLowerCase();
-    let quality = properties[3] != "not";
-    let state1 = properties[1];
-    let state2 = properties.at(-1);
-    let latex = `\\begin{prooftree}\\AxiomC{$\\Pi^+(${state1},${state2})$}\\end{prooftree}`;
+    let quantity = inputs.querySelector("#premissQuantity").value;
+    let quality = inputs.querySelector("#premissQuality").value;
+    let var1 = inputs.querySelector("#var1").value;
+    let var2 = inputs.querySelector("#var2").value;
+
+    if (quantity == "some" || !quality){
+        return;
+    }
+
+    let latex = `\\begin{prooftree}\\AxiomC{$\\Pi^+(${var1},${var2})$}\\end{prooftree}`;
     let premiss = latex;
 
+    let newPremiss = document.createElement("li");
     premiss = document.createTextNode(premiss);
     newPremiss.appendChild(premiss);
     premissList.appendChild(newPremiss);
     MathJax.typeset();
 
     mjx_cnt = newPremiss.firstChild;
-    premisses.push(new Derivation(quantity, quality, state1, state2, mjx_cnt))
+    premisses.push(new Derivation(quantity, quality, var1, var2, mjx_cnt))
     mjx_cnt.addEventListener("click", usePremiss);
 }
 

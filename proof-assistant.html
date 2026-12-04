@@ -17,7 +17,19 @@
     </section>
     <div>
         <h3>Premisses</h3>
-        <input value="all A are B"><button id = "addPremiss">Add</button>
+        <span>
+            <select name="" id="premissQuantity">
+                <option value="all">All</option>
+                <option value="some">Some</option>
+            </select>
+            <input id="var1" value="A">
+            <select name="" id="premissQuality">
+                <option value="true">are</option>
+                <option value="">are not</option>
+            </select>
+            <input id="var2" value="B">
+        </span>
+        <button id = "addPremiss">Add</button>
         <ul id = "premisses"></ul>
         <hr>
     </div>
