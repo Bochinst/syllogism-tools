@@ -173,17 +173,19 @@ function generatePremiss(){
     let newPremiss = document.createElement("li");
     premiss = document.createTextNode(premiss);
     newPremiss.appendChild(premiss);
+    newPremiss.insertAdjacentHTML("beforeend", "<button class=usePremiss>Use</button>");
     premissList.appendChild(newPremiss);
     MathJax.typeset();
 
     mjx_cnt = newPremiss.firstChild;
     premisses.push(new Derivation(quantity, quality, var1, var2, mjx_cnt))
-    mjx_cnt.addEventListener("click", usePremiss);
+    newPremiss.querySelector(".usePremiss").addEventListener("click", usePremiss);
 }
 
 function usePremiss(){
-    let premissCopy = Object.create(getSentenceByTree(premisses, this));
-    premissCopy.mjx_cnt = this.cloneNode(true);
+    let thisMJX = this.previousElementSibling;
+    let premissCopy = Object.create(getSentenceByTree(premisses, thisMJX));
+    premissCopy.mjx_cnt = thisMJX.cloneNode(true);
 
     derivs.push(premissCopy);
     proofTree.appendChild(premissCopy.mjx_cnt);
