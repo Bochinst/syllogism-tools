@@ -1,11 +1,11 @@
 class Derivation {
-    constructor(quantity, quality, state1, state2) {
+    constructor(quantity, quality, state1, state2, mjx_cnt) {
         this.quantity = quantity,
         this.quality = quality,
         this.state1 = state1,
         this.state2 = state2,
         this.isFocused = false,
-        this.mjx_cnt                // can only be set after making the prooftree
+        this.mjx_cnt = mjx_cnt
     }
     // removes \begin{prooftree} and \end{prooftree}, so bigger trees can be constructed
     innerLatex(){
@@ -45,6 +45,7 @@ class Derivation {
         proofTree.removeChild(this.mjx_cnt);        
     }
 }
+let premisses = [];
 let derivs = [];
 let focusedDerivs = [];
 
@@ -134,14 +135,14 @@ const Barbara = {
     Collect document elements and add event handlers
 */
 
-const premisses = document.getElementById("premisses");
+const premissList = document.getElementById("premisses");
 const addPremiss = document.getElementById("addPremiss");
 
 const proofTree = document.getElementById("proofTree");
 
 const ruleBtn = document.getElementsByClassName("ruleBtn");
 
-addPremiss.addEventListener("click", generateInput);
+addPremiss.addEventListener("click", generatePremiss);
 for (let i=0; i < ruleBtn.length; i++) {
     ruleBtn[i].addEventListener("click", generateProofTree);  
 }
@@ -151,11 +152,37 @@ for (let i=0; i < ruleBtn.length; i++) {
 */
 
 // generate an input field and button for a new premiss
-function generateInput(){
+function generatePremiss(){
     let newPremiss = document.createElement("li");
-    newPremiss.innerHTML = "<input><button id='Axiom' class='ruleBtn'>Use</button>";
-    premisses.prepend(newPremiss);
-    ruleBtn[0].addEventListener("click", generateProofTree);
+
+    let axiom = this.previousSibling.value;
+    let properties = axiom.split(" ");
+    let quantity = properties[0].toLowerCase();
+    let quality = properties[3] != "not";
+    let state1 = properties[1];
+    let state2 = properties.at(-1);
+    let latex = `\\begin{prooftree}\\AxiomC{$\\Pi^+(${state1},${state2})$}\\end{prooftree}`;
+    let premiss = latex;
+
+    premiss = document.createTextNode(premiss);
+    newPremiss.appendChild(premiss);
+    premissList.appendChild(newPremiss);
+    MathJax.typeset();
+
+    mjx_cnt = newPremiss.firstChild;
+    premisses.push(new Derivation(quantity, quality, state1, state2, mjx_cnt))
+    mjx_cnt.addEventListener("click", usePremiss);
+}
+
+function usePremiss(){
+    let premissCopy = Object.create(getSentenceByTree(premisses, this));
+    premissCopy.mjx_cnt = this.cloneNode(true);
+
+    derivs.push(premissCopy);
+    proofTree.appendChild(premissCopy.mjx_cnt);
+    premissCopy.mjx_cnt.addEventListener("click", toggleDerivFocus);
+
+    Barbara.toggleDisable();
 }
 
 // generate the prooftree depending on the used rule
@@ -163,18 +190,6 @@ function generateProofTree(){
     let tree;
     let rule = this.id;
     switch (rule){
-        case "Axiom": {
-            let axiom = this.previousSibling.value;
-            let properties = axiom.split(" ");
-            let quantity = properties[0];
-            let quality = properties[3] != "not";
-            let state1 = properties[1];
-            let state2 = properties.at(-1);
-            let latex = `\\begin{prooftree}\\AxiomC{$\\Pi^+(${state1},${state2})$}\\end{prooftree}`;
-            derivs.push(new Derivation(quantity, quality, state1, state2));
-            tree = latex;
-            break;
-        }
         case "Rule1": {
             rule = Rule1;
             let s = prompt("Variable: ");
@@ -207,10 +222,10 @@ function generateProofTree(){
 }
 
 function toggleDerivFocus(){
-    getDerivByTree(this).toggleFocus();
+    getSentenceByTree(derivs, this).toggleFocus();
 }
 
 // for a selected tree, find the derivation it is part of
-function getDerivByTree(tree){
-    return derivs.find(deriv => deriv.mjx_cnt == tree);
+function getSentenceByTree(sentences, tree){
+    return sentences.find(sentence => sentence.mjx_cnt == tree);
 }
